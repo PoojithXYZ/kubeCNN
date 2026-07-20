@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mnist-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mnist-api
+  template:
+    metadata:
+      labels:
+        app: mnist-api
+    spec:
+      containers:
+      - name: api
+        image: mnist-api:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8000
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-api
+spec:
+  selector:
+    app: mnist-api
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mnist-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mnist-ui
+  template:
+    metadata:
+      labels:
+        app: mnist-ui
+    spec:
+      containers:
+      - name: ui
+        image: mnist-ui:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8501
+        env:
+        - name: API_URL
+          value: "http://backend-api:8000/predict"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mnist-ui-service
+spec:
+  selector:
+    app: mnist-ui
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8501
+  type: LoadBalancer
+# ---
+# apiVersion: autoscaling/v2
+# kind: HorizontalPodAutoscaler
+# metadata:
+#   name: mnist-api
+# spec:
+#   scaleTargetRef:
+#     apiVersion: apps/v1
+#     kind: Deployment
+#     name: mnist-api
+#   minReplicas: 1
+#   maxReplicas: 5
+#   metrics:
+#   - type: Resource
+#     resource:
+#       name: cpu
+#       target:
+#         type: Utilization
+#         averageUtilization: 10
+#   behavior:
+#     scaleDown:
+#       stabilizationWindowSeconds: 60 # Drops the cooldown window from 5 minutes to 60 seconds
+#       policies:
+#       - type: Percent
+#         value: 100
+#         periodSeconds: 15

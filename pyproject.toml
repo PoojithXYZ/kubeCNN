@@ -5,7 +5,21 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.117.1",
     "kfp>=2.13.0",
     "kserve>=0.15.2",
     "numpy>=2.3.3",
+    "streamlit>=1.59.2",
+    "torch==2.13.0",
+    "torchvision==0.28.0",
+    "uvicorn>=0.30.6",
 ]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

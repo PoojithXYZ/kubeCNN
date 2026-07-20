@@ -1,0 +1,17 @@
+services:
+  backend-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./model.pth:/app/model.pth # Maps your model file if the API needs to read it
+
+  frontend-ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    ports:
+      - "8501:8501"
+
